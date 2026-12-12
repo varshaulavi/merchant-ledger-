@@ -1,0 +1,6 @@
+{
+  "name": "KhataFlow",
+  "description": "Offline-first merchant credit ledger (Khata), billing, and inventory management Android app with cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
