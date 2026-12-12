@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">KhataFlow</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="offline_badge">Offline</string>
+    <string name="online_badge">Online</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_khata">Khata</string>
+    <string name="nav_billing">Billing</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_more">More</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_audit">Activity</string>
+    <string name="nav_settings">Settings</string>
+</resources>
