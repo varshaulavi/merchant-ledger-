@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">StoreSync</string>
+    <string name="tagline">Smart Store Khata, Billing &amp; Stock</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Back up your customer ledger, bills, and inventory safely across devices.</string>
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_customers">Khata</string>
+    <string name="nav_billing">Bill</string>
+    <string name="nav_inventory">Stock</string>
+    <string name="nav_reports">More</string>
+    <string name="status_online">Synced</string>
+    <string name="status_offline">Offline Ready</string>
+    <string name="currency_symbol">₹</string>
+</resources>

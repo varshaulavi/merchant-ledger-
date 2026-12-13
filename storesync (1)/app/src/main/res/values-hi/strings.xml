@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">StoreSync</string>
+    <string name="tagline">स्मार्ट स्टोर खाता, बिलिंग और स्टॉक</string>
+    <string name="sign_in_with_google">Google से साइन इन करें</string>
+    <string name="sign_in_subtitle">अपने ग्राहक खाता, बिल और स्टॉक को सुरक्षित रूप से सिंक रखें।</string>
+    <string name="nav_dashboard">होम</string>
+    <string name="nav_customers">खाता</string>
+    <string name="nav_billing">बिल</string>
+    <string name="nav_inventory">स्टॉक</string>
+    <string name="nav_reports">अधिक</string>
+    <string name="status_online">सिंक</string>
+    <string name="status_offline">ऑफ़लाइन</string>
+    <string name="currency_symbol">₹</string>
+</resources>

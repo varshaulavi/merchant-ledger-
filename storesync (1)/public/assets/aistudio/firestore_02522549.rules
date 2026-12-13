@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidShopProfile(data, userId) {
+      return data.userId == userId &&
+             data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 80 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 60 &&
+             data.mobile is string && data.mobile.size() <= 20 &&
+             data.address is string && data.address.size() <= 200 &&
+             data.lowStockThreshold is int && data.lowStockThreshold >= 0 && data.lowStockThreshold <= 10000 &&
+             data.currency == 'INR' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomer(data, userId) {
+      return data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.mobile is string && data.mobile.size() >= 1 && data.mobile.size() <= 20 &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 200)) &&
+             data.openingBalancePaise is int && data.openingBalancePaise >= 0 && data.openingBalancePaise <= 10000000000 &&
+             data.totalCreditPaise is int && data.totalCreditPaise >= 0 && data.totalCreditPaise <= 100000000000 &&
+             data.totalPaymentPaise is int && data.totalPaymentPaise >= 0 && data.totalPaymentPaise <= 100000000000 &&
+             data.totalAdjustmentPaise is int && data.totalAdjustmentPaise >= 0 && data.totalAdjustmentPaise <= 100000000000 &&
+             data.outstandingBalancePaise is int && data.outstandingBalancePaise >= 0 && data.outstandingBalancePaise <= 100000000000 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.archived is bool &&
+             data.createdAtMillis is int && data.createdAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 40 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
+             data.purchasePricePaise is int && data.purchasePricePaise >= 0 && data.purchasePricePaise <= 1000000000 &&
+             data.sellingPricePaise is int && data.sellingPricePaise >= 0 && data.sellingPricePaise <= 1000000000 &&
+             data.stockQty is int && data.stockQty >= 0 && data.stockQty <= 10000000 &&
+             data.lowStockThreshold is int && data.lowStockThreshold >= 0 && data.lowStockThreshold <= 100000 &&
+             data.archived is bool &&
+             data.createdAtMillis is int && data.createdAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId == userId &&
+             (!('customerId' in data) || (data.customerId is string && isValidId(data.customerId))) &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.txType in ['CREDIT_SALE', 'PAYMENT_RECEIVED', 'CREDIT_ADJUSTMENT', 'CASH_SALE'] &&
+             data.amountPaise is int && data.amountPaise > 0 && data.amountPaise <= 10000000000 &&
+             data.runningBalanceAfterPaise is int && data.runningBalanceAfterPaise >= 0 && data.runningBalanceAfterPaise <= 100000000000 &&
+             data.paymentMode in ['KHATA', 'CASH', 'UPI', 'BANK'] &&
+             (!('billId' in data) || (data.billId is string && isValidId(data.billId))) &&
+             (!('itemsSummary' in data) || (data.itemsSummary is string && data.itemsSummary.size() <= 400)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAtMillis is int && data.createdAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidBill(data, userId) {
+      return data.userId == userId &&
+             data.billNumber is string && data.billNumber.size() >= 1 && data.billNumber.size() <= 40 &&
+             (!('customerId' in data) || (data.customerId is string && isValidId(data.customerId))) &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.subtotalPaise is int && data.subtotalPaise >= 0 && data.subtotalPaise <= 10000000000 &&
+             data.discountPaise is int && data.discountPaise >= 0 && data.discountPaise <= 10000000000 &&
+             data.totalPaise is int && data.totalPaise > 0 && data.totalPaise <= 10000000000 &&
+             data.paidPaise is int && data.paidPaise >= 0 && data.paidPaise <= 10000000000 &&
+             data.creditPaise is int && data.creditPaise >= 0 && data.creditPaise <= 10000000000 &&
+             data.paymentMode in ['KHATA', 'CASH', 'UPI', 'PARTIAL'] &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 500 &&
+             data.createdAtMillis is int && data.createdAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.userId == userId &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 40 &&
+             data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 40 &&
+             data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+             data.createdAtMillis is int && data.createdAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /shop_profiles/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) &&
+                         incoming().keys().hasAll(['userId', 'shopName', 'ownerName', 'mobile', 'address', 'lowStockThreshold', 'currency', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'shopName', 'ownerName', 'mobile', 'address', 'lowStockThreshold', 'currency', 'createdAt', 'updatedAt']) &&
+                         isValidShopProfile(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(profileId) &&
+                         isValidShopProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['shopName', 'ownerName', 'mobile', 'address', 'lowStockThreshold', 'currency', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /customers/{customerId} {
+        allow get: if isOwner(userId) && isValidId(customerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(customerId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'mobile', 'openingBalancePaise', 'totalCreditPaise', 'totalPaymentPaise', 'totalAdjustmentPaise', 'outstandingBalancePaise', 'archived', 'createdAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'mobile', 'address', 'openingBalancePaise', 'totalCreditPaise', 'totalPaymentPaise', 'totalAdjustmentPaise', 'outstandingBalancePaise', 'notes', 'archived', 'createdAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidCustomer(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(customerId) &&
+                         isValidCustomer(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'address', 'openingBalancePaise', 'totalCreditPaise', 'totalPaymentPaise', 'totalAdjustmentPaise', 'outstandingBalancePaise', 'notes', 'archived', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(customerId);
+      }
+
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(productId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'sku', 'category', 'unit', 'purchasePricePaise', 'sellingPricePaise', 'stockQty', 'lowStockThreshold', 'archived', 'createdAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'sku', 'category', 'unit', 'purchasePricePaise', 'sellingPricePaise', 'stockQty', 'lowStockThreshold', 'archived', 'createdAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidProduct(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(productId) &&
+                         isValidProduct(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sku', 'category', 'unit', 'purchasePricePaise', 'sellingPricePaise', 'stockQty', 'lowStockThreshold', 'archived', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      // Immutable Financial Ledger
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'customerName', 'txType', 'amountPaise', 'runningBalanceAfterPaise', 'paymentMode', 'createdAtMillis', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'customerId', 'customerName', 'txType', 'amountPaise', 'runningBalanceAfterPaise', 'paymentMode', 'billId', 'itemsSummary', 'notes', 'createdAtMillis', 'createdAt']) &&
+                         isValidTransaction(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      // Immutable Bills
+      match /bills/{billId} {
+        allow get: if isOwner(userId) && isValidId(billId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(billId) &&
+                         incoming().keys().hasAll(['userId', 'billNumber', 'customerName', 'subtotalPaise', 'discountPaise', 'totalPaise', 'paidPaise', 'creditPaise', 'paymentMode', 'itemsSummary', 'createdAtMillis', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'billNumber', 'customerId', 'customerName', 'subtotalPaise', 'discountPaise', 'totalPaise', 'paidPaise', 'creditPaise', 'paymentMode', 'itemsSummary', 'createdAtMillis', 'createdAt']) &&
+                         isValidBill(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      // Immutable Audit Logs
+      match /audit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'action', 'entityType', 'entityId', 'summary', 'createdAtMillis', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'action', 'entityType', 'entityId', 'summary', 'createdAtMillis', 'createdAt']) &&
+                         isValidAuditLog(incoming(), userId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

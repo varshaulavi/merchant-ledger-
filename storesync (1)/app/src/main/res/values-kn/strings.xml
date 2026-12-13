@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">StoreSync</string>
+    <string name="tagline">ಸ್ಮಾರ್ಟ್ ಸ್ಟೋರ್ ಖಾತಾ, ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ದಾಸ್ತಾನು</string>
+    <string name="sign_in_with_google">Google ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
+    <string name="sign_in_subtitle">ನಿಮ್ಮ ಗ್ರಾಹಕರ ಲೆಡ್ಜರ್, ಬಿಲ್‌ಗಳು ಮತ್ತು ದಾಸ್ತಾನನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಬ್ಯಾಕಪ್ ಮಾಡಿ.</string>
+    <string name="nav_dashboard">ಮುಖಪುಟ</string>
+    <string name="nav_customers">ಖಾತಾ</string>
+    <string name="nav_billing">ಬಿಲ್</string>
+    <string name="nav_inventory">ದಾಸ್ತಾನು</string>
+    <string name="nav_reports">ಇನ್ನಷ್ಟು</string>
+    <string name="status_online">ಸಿಂಕ್ ಆಗಿದೆ</string>
+    <string name="status_offline">ಆಫ್‌ಲೈನ್</string>
+    <string name="currency_symbol">₹</string>
+</resources>

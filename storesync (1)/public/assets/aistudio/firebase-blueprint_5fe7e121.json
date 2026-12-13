@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Merchant store profile isolated per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "address": { "type": "string" },
+        "lowStockThreshold": { "type": "integer" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "shopName", "ownerName", "mobile", "address", "lowStockThreshold", "currency", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Kirana shop credit customer with ledger-derived balance in integer paise.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "address": { "type": "string" },
+        "openingBalancePaise": { "type": "integer" },
+        "totalCreditPaise": { "type": "integer" },
+        "totalPaymentPaise": { "type": "integer" },
+        "totalAdjustmentPaise": { "type": "integer" },
+        "outstandingBalancePaise": { "type": "integer" },
+        "notes": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "mobile", "openingBalancePaise", "totalCreditPaise", "totalPaymentPaise", "totalAdjustmentPaise", "outstandingBalancePaise", "archived", "createdAtMillis", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Merchant inventory product with paise pricing and stock tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "purchasePricePaise": { "type": "integer" },
+        "sellingPricePaise": { "type": "integer" },
+        "stockQty": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "archived": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "sku", "category", "unit", "purchasePricePaise", "sellingPricePaise", "stockQty", "lowStockThreshold", "archived", "createdAtMillis", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Immutable financial ledger record in integer paise.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "txType": { "type": "string", "enum": ["CREDIT_SALE", "PAYMENT_RECEIVED", "CREDIT_ADJUSTMENT", "CASH_SALE"] },
+        "amountPaise": { "type": "integer" },
+        "runningBalanceAfterPaise": { "type": "integer" },
+        "paymentMode": { "type": "string", "enum": ["KHATA", "CASH", "UPI", "BANK"] },
+        "billId": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "customerName", "txType", "amountPaise", "runningBalanceAfterPaise", "paymentMode", "createdAtMillis", "createdAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Immutable retail bill invoice with cash and khata split.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "subtotalPaise": { "type": "integer" },
+        "discountPaise": { "type": "integer" },
+        "totalPaise": { "type": "integer" },
+        "paidPaise": { "type": "integer" },
+        "creditPaise": { "type": "integer" },
+        "paymentMode": { "type": "string", "enum": ["KHATA", "CASH", "UPI", "PARTIAL"] },
+        "itemsSummary": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "billNumber", "customerName", "subtotalPaise", "discountPaise", "totalPaise", "paidPaise", "creditPaise", "paymentMode", "itemsSummary", "createdAtMillis", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable merchant activity and audit log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "action", "entityType", "entityId", "summary", "createdAtMillis", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shop_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Merchant shop profile scoped to owner UID."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Merchant customer credit accounts scoped to owner UID."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Merchant inventory catalog scoped to owner UID."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Immutable merchant khata & cash transactions scoped to owner UID."
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Immutable merchant bills scoped to owner UID."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable merchant activity audit logs scoped to owner UID."
+    }
+  }
+}
